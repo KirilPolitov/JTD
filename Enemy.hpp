@@ -66,7 +66,7 @@ public:
 			secondaryTex.setPosition({ static_cast<float>(position.x * 64 + 32), static_cast<float>(position.y * 64 + 32)});
 		//std::cout << "spawned with hp: " << hp << std::endl;
 	}
-	void update(float deltaTime, const int* map, int width, int height, int& lives) {
+	void update(float deltaTime, const int* map, int width, int height, int& lives) { // update pathfinding to not bleed over to other tiles by adding a check for map[index math]
 		if (isDead) return;
 		int index = position.x + position.y * width;
 		if (!isMoving) {
@@ -141,7 +141,7 @@ public:
 				}
 			}
 			if (!passed) {
-				//no valid move found, enemy is stuck
+				//no valid move found, enemy reached the end
 				isDead = true;
 				switch (enemyType) {
 				case EnemyType::normal:
@@ -151,10 +151,10 @@ public:
 					lives -= 5;
 					break;
 				case EnemyType::armored:
-					lives - 9;
+					lives -= 9;
 					break;
 				case EnemyType::heavyArmored:
-					lives - 20;
+					lives -= 20;
 					break;
 				}
 			}
