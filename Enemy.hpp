@@ -66,7 +66,7 @@ public:
 			secondaryTex.setPosition({ static_cast<float>(position.x * 64 + 32), static_cast<float>(position.y * 64 + 32)});
 		//std::cout << "spawned with hp: " << hp << std::endl;
 	}
-	void update(float deltaTime, const int* map, int width, int height, int& lives) { // update pathfinding to not bleed over to other tiles by adding a check for map[index math]
+	void update(float deltaTime, const int* map, int width, int height, int& lives) {
 		if (isDead) return;
 		int index = position.x + position.y * width;
 		if (!isMoving) {
@@ -215,6 +215,9 @@ public:
 	}
 	const EnemyType getType() const {
 		return enemyType;
+	}
+	const int getHP() const {
+		return hp;
 	}
 	/*void setTextureRect(sf::IntRect rect) {
 		textureSprite.setTextureRect(rect);

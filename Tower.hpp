@@ -63,6 +63,13 @@ public:
 			textureSprite.setTexture(&texture);
 			textureSprite.setTextureRect({ { 22 * 64, 8 * 64 }, { 64, 64 } });
 			break;
+		case type::railgun:
+			cooldownTime = 5.0f;
+			range = 200;
+			textureSprite.setSize({ 45, 45 });
+			textureSprite.setTexture(&texture);
+			textureSprite.setTextureRect({ { 19 * 64, 9 * 64 }, { 64, 64 } });
+			break;
 		}
 		textureSprite.setOrigin(textureSprite.getLocalBounds().size / 2.0f);
 		textureSprite.setPosition(position);
@@ -85,6 +92,12 @@ public:
 			textureSprite.setSize({ 55, 55 });
 			textureSprite.setTextureRect({ { 22 * 64, 8 * 64 }, { 64, 64 } });
 			break;
+		case type::railgun:
+			cooldownTime = 5.0f;
+			range = 200;
+			textureSprite.setSize({ 45, 45 });
+			textureSprite.setTextureRect({ { 19 * 64, 9 * 64 }, { 64, 64 } });
+			break;
 		}
 		textureSprite.setOrigin(textureSprite.getLocalBounds().size / 2.0f);
 		textureSprite.setPosition(position);
@@ -99,7 +112,11 @@ public:
 			case type::rocket:
 				if (currency < 10) return false;
 				break;
+			case type::railgun:
+				if (currency < 10) return false;
+				break;
 			}
+			if (position.x >= 1024 || position.x < 0 || position.y >= 1024 || position.y < 0) return false;
 			bool pass = true;
 			sf::Vector2i mapPosition = { static_cast<int>(position.x) / 64, static_cast<int>(position.y) / 64 };
 			int index = mapPosition.x + mapPosition.y * 16;
@@ -235,6 +252,9 @@ public:
 				textureSprite.setTextureRect({ { 22 * 64, 9 * 64 }, { 64, 64 } });
 				textureSprite.setOrigin(textureSprite.getLocalBounds().size / 2.0f);
 				break;
+			case type::railgun:
+				cooldownTime = 5.0f;
+				break;
 			}
 			for (Projectile& projectile : projectiles) {
 				if (!projectile.isActive()) {
@@ -243,10 +263,11 @@ public:
 					float angleRad = std::atan2(direction.y, direction.x);
 					float angleDeg = angleRad * 180.0f / 3.14159265f + 90;
 					textureSprite.setRotation(sf::degrees(angleDeg));
-					//sf::Vector2f point = textureSprite.getPosition(); //do the trigonometry to find where to call the explosion
-					muzzleFlash.callExplosion(textureSprite.getPosition(), 0.1f);
-					muzzleFlash.move(direction);
-					muzzleFlash.setRotation(angleDeg);
+					if (towerType == type::turret) {
+						muzzleFlash.callExplosion(textureSprite.getPosition(), 0.1f);
+						muzzleFlash.move(direction);
+						muzzleFlash.setRotation(angleDeg);
+					}
 					return;
 				}
 			}
@@ -256,10 +277,11 @@ public:
 			float angleRad = std::atan2(direction.y, direction.x);
 			float angleDeg = angleRad * 180.0f / 3.14159265f + 90;
 			textureSprite.setRotation(sf::degrees(angleDeg));
-			//sf::Vector2f point = textureSprite.getPosition(); //do the trigonometry to find where to call the explosion
-			muzzleFlash.callExplosion(textureSprite.getPosition(), 0.1f);
-			muzzleFlash.move(direction);
-			muzzleFlash.setRotation(angleDeg);
+			if (towerType == type::turret) {
+				muzzleFlash.callExplosion(textureSprite.getPosition(), 0.1f);
+				muzzleFlash.move(direction);
+				muzzleFlash.setRotation(angleDeg);
+			}
 		}
 	}
 	void updateCooldown(float deltaTime) {

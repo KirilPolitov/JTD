@@ -7,7 +7,7 @@
 
 class TileMap : public sf::Drawable, public sf::Transformable {
 public:
-	bool load(const std::filesystem::path& tileset, sf::Vector2u tileSize, const int* tiles, unsigned int width, unsigned int height, float scale = 1.0f) {
+	bool load(const std::filesystem::path& tileset, sf::Vector2u tileSize, const int* tiles, unsigned int width, unsigned int height, sf::Vector2f position = {0, 0}, float scale = 1.0f) {
 		if (!m_tileset.loadFromFile(tileset)) {
 			return false;
 		}
@@ -17,34 +17,43 @@ public:
 		for (unsigned int i = 0; i < width; ++i) {
 			for (unsigned int j = 0; j < height; ++j) {
 				int tileNumber = tiles[i + j * width];
-
 				int tu = tileNumber % (m_tileset.getSize().x / tileSize.x); //column in texture file
 				int tv = tileNumber / (m_tileset.getSize().x / tileSize.x); //row in texture file
-
 				sf::Vertex* triangles = &m_vertices[(i + j * width) * 6];
 				
 				// define the 2 triangles that make up the tile
-				triangles[0].position = sf::Vector2f(i * tileSize.x * scale, j * tileSize.y * scale);
-				triangles[1].position = sf::Vector2f((i + 1) * tileSize.x * scale, j * tileSize.y * scale);
-				triangles[2].position = sf::Vector2f(i * tileSize.x * scale, (j + 1) * tileSize.y * scale);
+				triangles[0].position = sf::Vector2f(i * tileSize.x * scale + position.x, j * tileSize.y * scale + position.y);
+				triangles[1].position = sf::Vector2f((i + 1) * tileSize.x * scale + position.x, j * tileSize.y * scale + position.y);
+				triangles[2].position = sf::Vector2f(i * tileSize.x * scale + position.x, (j + 1) * tileSize.y * scale + position.y);
 
-				triangles[3].position = sf::Vector2f(i * tileSize.x * scale, (j + 1) * tileSize.y * scale);
-				triangles[4].position = sf::Vector2f((i + 1) * tileSize.x * scale, j * tileSize.y * scale);
-				triangles[5].position = sf::Vector2f((i + 1) * tileSize.x * scale, (j + 1) * tileSize.y * scale);
+				triangles[3].position = sf::Vector2f(i * tileSize.x * scale + position.x, (j + 1) * tileSize.y * scale + position.y);
+				triangles[4].position = sf::Vector2f((i + 1) * tileSize.x * scale + position.x, j * tileSize.y * scale + position.y);
+				triangles[5].position = sf::Vector2f((i + 1) * tileSize.x * scale + position.x, (j + 1) * tileSize.y * scale + position.y);
 
 				// define the texture coordinates
-				triangles[0].texCoords = sf::Vector2f(tu * tileSize.x, tv * tileSize.y);
-				triangles[1].texCoords = sf::Vector2f((tu + 1) * tileSize.x, tv * tileSize.y);
-				triangles[2].texCoords = sf::Vector2f(tu * tileSize.x, (tv + 1) * tileSize.y);
+				if (tileNumber != -1) {
+					triangles[0].texCoords = sf::Vector2f(tu * tileSize.x, tv * tileSize.y);
+					triangles[1].texCoords = sf::Vector2f((tu + 1) * tileSize.x, tv * tileSize.y);
+					triangles[2].texCoords = sf::Vector2f(tu * tileSize.x, (tv + 1) * tileSize.y);
 
-				triangles[3].texCoords = sf::Vector2f(tu * tileSize.x, (tv + 1) * tileSize.y);
-				triangles[4].texCoords = sf::Vector2f((tu + 1) * tileSize.x, tv * tileSize.y);
-				triangles[5].texCoords = sf::Vector2f((tu + 1) * tileSize.x, (tv + 1) * tileSize.y);
+					triangles[3].texCoords = sf::Vector2f(tu * tileSize.x, (tv + 1) * tileSize.y);
+					triangles[4].texCoords = sf::Vector2f((tu + 1) * tileSize.x, tv * tileSize.y);
+					triangles[5].texCoords = sf::Vector2f((tu + 1) * tileSize.x, (tv + 1) * tileSize.y);
+				}
+				else {
+					triangles[0].color = sf::Color::Transparent;
+					triangles[1].color = sf::Color::Transparent;
+					triangles[2].color = sf::Color::Transparent;
+
+					triangles[3].color = sf::Color::Transparent;
+					triangles[4].color = sf::Color::Transparent;
+					triangles[5].color = sf::Color::Transparent;
+				}
 			}
 		}
 		return true;
 	}
-	bool updateTile(int index, int tileNumber, sf::Vector2u tileSize) {
+	bool updateTile(int index, int tileNumber, sf::Vector2u tileSize) { // currently unused - use for map maker in future and update it for any need
 		if (index < 0 || index >= m_vertices.getVertexCount() / 6) {
 			return false; // Invalid index
 		}
@@ -61,7 +70,7 @@ public:
 		triangles[5].texCoords = sf::Vector2f((tu + 1) * tileSize.x, (tv + 1) * tileSize.y);
 		return true;
 	}
-	int getTileNumber(int index, sf::Vector2u tileSize) const {
+	int getTileNumber(int index, sf::Vector2u tileSize) const { // also currently unused i just pass the array of tiles itself instead of this
 		if (index < 0 || index >= m_vertices.getVertexCount() / 6) {
 			return -1; // Invalid index
 		}
